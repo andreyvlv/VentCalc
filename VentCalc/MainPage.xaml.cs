@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using System;
+using System.Globalization;
 
 namespace VentCalc
 {
@@ -10,52 +11,88 @@ namespace VentCalc
 
             // Установка значений по умолчанию
             ModePicker.SelectedIndex = 0; // Расчет скорости
+            ShapePicker.SelectedIndex = 0; // Прямоугольное сечение по умолчанию
             WidthUnitPicker.SelectedIndex = 1; // см
             HeightUnitPicker.SelectedIndex = 1; // см
+            DiameterUnitPicker.SelectedIndex = 1; // см
         }
 
         private void OnModeChanged(object sender, EventArgs e)
         {
-            // Меняем интерфейс в зависимости от того, что ищем
             if (ModePicker.SelectedIndex == 0)
             {
-                // Ищем скорость, значит вводим расход
                 DynamicParamLabel.Text = "Объем воздушного потока (м³/ч):";
                 ResultUnitLabel.Text = "м/с (скорость)";
             }
             else
             {
-                // Ищем расход, значит вводим скорость
                 DynamicParamLabel.Text = "Скорость потока воздуха (м/с):";
                 ResultUnitLabel.Text = "м³/ч (объем)";
             }
+            ResultLabel.Text = "0.00";
+        }
 
+        // Событие переключения формы сечения
+        private void OnShapeChanged(object sender, EventArgs e)
+        {
+            if (ShapePicker.SelectedIndex == 0)
+            {
+                // Показываем прямоугольные поля, прячем круглые
+                RectangularLayout.IsVisible = true;
+                CircularLayout.IsVisible = false;
+            }
+            else
+            {
+                // Показываем круглые поля, прячем прямоугольные
+                RectangularLayout.IsVisible = false;
+                CircularLayout.IsVisible = true;
+            }
             ResultLabel.Text = "0.00";
         }
 
         private void OnCalculateClicked(object sender, EventArgs e)
         {
-            // Считываем ширину и высоту
-            double width = ParseToDouble(WidthEntry.Text);
-            double height = ParseToDouble(HeightEntry.Text);
-            double dynamicParam = ParseToDouble(DynamicParamEntry.Text);
+            double area = 0;
 
-            if (width <= 0 || height <= 0)
+            // Высчитываем площадь в зависимости от формы сечения
+            if (ShapePicker.SelectedIndex == 0) // Прямоугольное
             {
-                DisplayAlert("Ошибка", "Ширина и высота должны быть больше нуля.", "ОК");
-                return;
+                double width = ParseToDouble(WidthEntry.Text);
+                double height = ParseToDouble(HeightEntry.Text);
+
+                if (width <= 0 || height <= 0)
+                {
+                    DisplayAlert("Ошибка", "Ширина и высота должны быть больше нуля.", "ОК");
+                    return;
+                }
+
+                double widthInMeters = width * GetMultiplier(WidthUnitPicker.SelectedIndex);
+                double heightInMeters = height * GetMultiplier(HeightUnitPicker.SelectedIndex);
+
+                area = widthInMeters * heightInMeters; // Площадь прямоугольника
+            }
+            else // Круглое
+            {
+                double diameter = ParseToDouble(DiameterEntry.Text);
+
+                if (diameter <= 0)
+                {
+                    DisplayAlert("Ошибка", "Диаметр должен быть больше нуля.", "ОК");
+                    return;
+                }
+
+                double diameterInMeters = diameter * GetMultiplier(DiameterUnitPicker.SelectedIndex);
+                double radius = diameterInMeters / 2.0;
+
+                area = Math.PI * radius * radius; // Площадь круга (Пи * R^2)
             }
 
-            // Переводим размеры в метры в зависимости от выбранных единиц
-            double widthInMeters = width * GetMultiplier(WidthUnitPicker.SelectedIndex);
-            double heightInMeters = height * GetMultiplier(HeightUnitPicker.SelectedIndex);
-
-            // Площадь сечения (м²)
-            double area = widthInMeters * heightInMeters;
+            // Основной расчет (он един, так как зависит только от площади 'area')
+            double dynamicParam = ParseToDouble(DynamicParamEntry.Text);
 
             if (ModePicker.SelectedIndex == 0)
             {
-                // Формула: Скорость = Объем / (Площадь * 3600)
+                // Ищем скорость: V = L / (S * 3600)
                 if (dynamicParam < 0)
                 {
                     DisplayAlert("Ошибка", "Объем потока не может быть отрицательным.", "ОК");
@@ -67,7 +104,7 @@ namespace VentCalc
             }
             else
             {
-                // Формула: Объем = Скорость * Площадь * 3600
+                // Ищем объем: L = V * S * 3600
                 if (dynamicParam < 0)
                 {
                     DisplayAlert("Ошибка", "Скорость не может быть отрицательной.", "ОК");
@@ -79,32 +116,25 @@ namespace VentCalc
             }
         }
 
-        // Метод для получения коэффициента перевода в метры
         private double GetMultiplier(int selectedIndex)
         {
             return selectedIndex switch
             {
-                0 => 0.001, // миллиметры в метры
-                1 => 0.01,  // сантиметры в метры
-                2 => 1.0,   // метры (без изменений)
+                0 => 0.001, // мм -> м
+                1 => 0.01,  // см -> м
+                2 => 1.0,   // м -> м
                 _ => 1.0
             };
         }
 
-        // Безопасный парсинг числа (понимает и точку, и запятую)
         private double ParseToDouble(string input)
         {
-            if (string.IsNullOrWhiteSpace(input))
-                return 0;
-
-            // Заменяем запятую на точку для независимости от культуры телефона
+            if (string.IsNullOrWhiteSpace(input)) return 0;
             input = input.Replace(',', '.');
-
             if (double.TryParse(input, NumberStyles.Any, CultureInfo.InvariantCulture, out double result))
             {
                 return result;
             }
-
             return 0;
         }
     }

@@ -2,7 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="VentCalc.MainPage"
-             Title="Рассчет воздуховода"
+             Title="Вентиляционный калькулятор"
              BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#121212}">
 
     <ScrollView>
@@ -38,14 +38,58 @@
                 </Border.Shadow>
 
                 <VerticalStackLayout Spacing="15">
-                    <Label Text="Размеры воздуховода" FontAttributes="Bold" FontSize="16"/>
+                    <Label Text="Параметры воздуховода" FontAttributes="Bold" FontSize="16"/>
 
-                    <!-- Ширина -->
+                    <!-- Выбор формы сечения -->
                     <VerticalStackLayout Spacing="5">
-                        <Label Text="Ширина:" FontSize="14"/>
+                        <Label Text="Тип сечения:" FontSize="14" TextColor="Gray"/>
+                        <Picker x:Name="ShapePicker" SelectedIndexChanged="OnShapeChanged">
+                            <Picker.Items>
+                                <x:String>Прямоугольное</x:String>
+                                <x:String>Круглое</x:String>
+                            </Picker.Items>
+                        </Picker>
+                    </VerticalStackLayout>
+
+                    <!-- БЛОК ПРЯМОУГОЛЬНОГО СЕЧЕНИЯ -->
+                    <VerticalStackLayout x:Name="RectangularLayout" Spacing="15">
+                        <!-- Ширина -->
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="Ширина:" FontSize="14"/>
+                            <Grid ColumnDefinitions="*, 100" ColumnSpacing="10">
+                                <Entry x:Name="WidthEntry" Grid.Column="0" Keyboard="Numeric" Placeholder="0"/>
+                                <Picker x:Name="WidthUnitPicker" Grid.Column="1">
+                                    <Picker.Items>
+                                        <x:String>мм</x:String>
+                                        <x:String>см</x:String>
+                                        <x:String>м</x:String>
+                                    </Picker.Items>
+                                </Picker>
+                            </Grid>
+                        </VerticalStackLayout>
+
+                        <!-- Высота -->
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="Высота:" FontSize="14"/>
+                            <Grid ColumnDefinitions="*, 100" ColumnSpacing="10">
+                                <Entry x:Name="HeightEntry" Grid.Column="0" Keyboard="Numeric" Placeholder="0"/>
+                                <Picker x:Name="HeightUnitPicker" Grid.Column="1">
+                                    <Picker.Items>
+                                        <x:String>мм</x:String>
+                                        <x:String>см</x:String>
+                                        <x:String>м</x:String>
+                                    </Picker.Items>
+                                </Picker>
+                            </Grid>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                    <!-- БЛОК КРУГЛОГО СЕЧЕНИЯ -->
+                    <VerticalStackLayout x:Name="CircularLayout" Spacing="5" IsVisible="False">
+                        <Label Text="Диаметр:" FontSize="14"/>
                         <Grid ColumnDefinitions="*, 100" ColumnSpacing="10">
-                            <Entry x:Name="WidthEntry" Grid.Column="0" Keyboard="Numeric" Placeholder="0"/>
-                            <Picker x:Name="WidthUnitPicker" Grid.Column="1">
+                            <Entry x:Name="DiameterEntry" Grid.Column="0" Keyboard="Numeric" Placeholder="0"/>
+                            <Picker x:Name="DiameterUnitPicker" Grid.Column="1">
                                 <Picker.Items>
                                     <x:String>мм</x:String>
                                     <x:String>см</x:String>
@@ -55,20 +99,6 @@
                         </Grid>
                     </VerticalStackLayout>
 
-                    <!-- Высота -->
-                    <VerticalStackLayout Spacing="5">
-                        <Label Text="Высота:" FontSize="14"/>
-                        <Grid ColumnDefinitions="*, 100" ColumnSpacing="10">
-                            <Entry x:Name="HeightEntry" Grid.Column="0" Keyboard="Numeric" Placeholder="0"/>
-                            <Picker x:Name="HeightUnitPicker" Grid.Column="1">
-                                <Picker.Items>
-                                    <x:String>мм</x:String>
-                                    <x:String>см</x:String>
-                                    <x:String>м</x:String>
-                                </Picker.Items>
-                            </Picker>
-                        </Grid>
-                    </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
 
